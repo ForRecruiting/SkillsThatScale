@@ -56,7 +56,8 @@ def quizMaker():
     content = str(data)
     prompt = content
     system_prompt = """Imagine you are on-board course maker and you have to create a lesson plan for new employees to prepared for their new job.
-Based on the following lesson plan please make a json with 3 short answer quiz questions to test the employee on their knowledge of the topic labeled q1, q2, q3."""
+Based on the following lesson plan please make a json with 3 true false quiz questions to test the employee on their knowledge of the topic labeled q1, q2, q3.
+with each q their should be one member for the question it self called question and one member for the answer it self called answer that is either (true) for the true ones and (false) for the false ones"""
     api_url = f"https://helloworld3028727102.openai.azure.com/openai/deployments/gpt-4o-mini/chat/completions?api-version=2025-01-01-preview"
     headers = {
         "Content-Type": "application/json",
@@ -73,10 +74,13 @@ Based on the following lesson plan please make a json with 3 short answer quiz q
         if response.status_code == 200:
             api_response = response.json()
             content = api_response['choices'][0]['message']['content']
-            question1 = content['question1']
-            question2 = content['question2']
-            question3 = content['question3']
-            return jsonify({"question1": question1, "question2": question2, "question3": question3})
+            question1 = content['q1']['question']
+            question2 = content['q2']['question']
+            question3 = content['q3']['question']
+            answer1 = content['q1']['answer']
+            answer2 = content['q2']['answer']
+            answer3 = content['q3']['answer']
+            return jsonify({"question1": question1, "answer1": answer1, "question2": question2, "answer2": answer2, "question3": question3, "answer3": answer3})
         else:
             return f"Bad call response code {response.status_code}"
     except requests.RequestException as e:
