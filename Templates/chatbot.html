@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <form>
+        <input type="text" id="question" placeholder="Enter your question">
+        <input type="text" id="profession" placeholder="Enter your profession">
+        <button type="submit">Submit</button>
+    </form>
+    <p id="answer"></p>
+    <script>
+        const form = document.querySelector('form');
+
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+
+            fetch("/chatBot", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({question: document.getElementById("question").value, profession: document.getElementById("profession").value})
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`Network response was not ok: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById("answer").innerHTML = data.answer;
+            })
+            .catch(error => {
+                console.error("POST error:", error);
+            });
+        });
+    </script>
+</body>
+</html>
