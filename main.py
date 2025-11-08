@@ -47,7 +47,7 @@ def displayLessonPage():
         lessons=lesson_payloads,
         errors=load_errors
     )
-@app.route('/')
+@app.route('/quizPage')
 def quizPage():
     try:
         questions_payload = _fetch_lesson_plan("questions.json")
@@ -58,7 +58,7 @@ def quizPage():
         return render_template('quiz.html', quiz={}, errors=[f"Invalid quiz JSON: {err}"])
 
     return render_template('quiz.html', quiz=quiz_data, errors=[])
-@app.route('/userHomepagePage')
+@app.route('/')
 def userHomepage():
     return render_template('userHomepage.html')
 
