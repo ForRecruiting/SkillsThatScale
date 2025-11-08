@@ -60,8 +60,11 @@
                         <article class="lesson">
                             <h3>{{ lesson.filename or ("Lesson Plan " ~ loop.index) }}</h3>
                             <p><strong>Lesson 1:</strong> {{ lesson.lesson1 }}</p>
+                            <img class="lesson-image" src="{{ url_for('static', filename='assets/lesson_images/lesson_1.png') }}" alt="Lesson 1 illustration" loading="lazy">
                             <p><strong>Lesson 2:</strong> {{ lesson.lesson2 }}</p>
+                            <img class="lesson-image" src="{{ url_for('static', filename='assets/lesson_images/lesson_2.png') }}" alt="Lesson 2 illustration" loading="lazy">
                             <p><strong>Lesson 3:</strong> {{ lesson.lesson3 }}</p>
+                            <img class="lesson-image" src="{{ url_for('static', filename='assets/lesson_images/lesson_3.png') }}" alt="Lesson 3 illustration" loading="lazy">
                             <div class="tts-controls">
                                 <button type="button" class="btn btn--speak tts-speak">
                                     Play Audio
