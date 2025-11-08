@@ -26,10 +26,9 @@ def loginPage():
 def lessonMakerPage():
     return render_template('lessonMaker.html')
 LESSON_KEYS = ("lesson1", "lesson2", "lesson3")
-QUIZ_KEYS = ("q1", "q2", "q3")
+QUIZ_KEYS = tuple(f"q{i}" for i in range(1, 10))
 
-@app.route('/displayLessonPage')
-def displayLessonPage():
+def _load_all_lesson_payloads() -> Tuple[List[Dict[str, object]], List[str]]:
     lesson_payloads: List[Dict[str, object]] = []
     load_errors: List[str] = []
 
@@ -47,6 +46,13 @@ def displayLessonPage():
         except (ValueError, json.JSONDecodeError) as err:
             load_errors.append(f"Invalid JSON in {filename}: {err}")
 
+    return lesson_payloads, load_errors
+
+
+@app.route('/displayLessonPage')
+def displayLessonPage():
+    lesson_payloads, load_errors = _load_all_lesson_payloads()
+
     return render_template(
         'displayLesson.html',
         lessons=lesson_payloads,
@@ -58,15 +64,19 @@ def adminHomePage():
 
 @app.route('/quizPage')
 def quizPage():
-    try:
-        questions_payload = _fetch_lesson_plan("questions.json")
-        quiz_data = questions_payload.get("quiz", {})
-    except requests.RequestException as err:
-        return render_template('quiz.html', quiz={}, errors=[f"Failed to load quiz: {err}"])
-    except (ValueError, json.JSONDecodeError) as err:
-        return render_template('quiz.html', quiz={}, errors=[f"Invalid quiz JSON: {err}"])
+    lesson_payloads, load_errors = _load_all_lesson_payloads()
+    errors = list(load_errors)
 
-    return render_template('quiz.html', quiz=quiz_data, errors=[])
+    quiz_data: Dict[str, Dict[str, object]] = {}
+    if not errors:
+        try:
+            quiz_data = _generate_quiz_from_lessons(lesson_payloads)
+        except ValueError as parse_err:
+            errors.append(f"Unable to parse quiz from model output: {parse_err}")
+        except requests.RequestException as req_err:
+            errors.append(f"Failed to call Azure OpenAI: {req_err}")
+
+    return render_template('quiz.html', quiz=quiz_data, errors=errors)
 @app.route('/userHomepage')
 def userHomepage():
     return render_template('userHomepage.html')
@@ -140,6 +150,69 @@ def _fetch_lesson_plan(filename: str) -> Dict[str, str]:
     return response.json()
 
 
+def _generate_quiz_from_lessons(lesson_payloads: List[Dict[str, object]]) -> Dict[str, Dict[str, object]]:
+    if not lesson_payloads:
+        raise ValueError("No lesson data available to generate quiz.")
+
+    prompt_content = json.dumps(lesson_payloads, ensure_ascii=False)
+    system_prompt = (
+        "Imagine you are an onboarding course maker creating assessments for new employees.\n"
+        "Using the provided lesson plans, produce a JSON object with exactly nine entries "
+        "named q1 through q9. Each entry must be an object containing:\n"
+        '- "question": a concise true/false question assessing comprehension of the lessons\n'
+        '- "answer": a boolean true or false indicating the correct answer\n'
+        "Keep every question grounded in the lesson details and avoid repeating the same fact."
+    )
+
+    api_url = (
+        "https://helloworld3028727102.openai.azure.com/openai/deployments/"
+        "gpt-4o-mini/chat/completions?api-version=2025-01-01-preview"
+    )
+    headers = {
+        "Content-Type": "application/json",
+        "api-key": AZURE_OPENAI_API_KEY,
+    }
+    payload = {
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": prompt_content}
+        ]
+    }
+
+    response = requests.post(api_url, headers=headers, json=payload, timeout=120)
+    response.raise_for_status()
+
+    api_response = response.json()
+    raw_content = api_response['choices'][0]['message']['content']
+
+    quiz_payload = _parse_model_payload(raw_content, QUIZ_KEYS)
+
+    normalized: Dict[str, Dict[str, object]] = {}
+    for key, value in quiz_payload.items():
+        if isinstance(value, dict):
+            question = value.get("question", "")
+            answer = value.get("answer", "")
+        else:
+            question = str(value)
+            answer = ""
+
+        if isinstance(answer, str):
+            answer_normalized = answer.strip().lower() in {"true", "t", "yes", "1"}
+        else:
+            answer_normalized = bool(answer)
+
+        normalized[key] = {
+            "question": question,
+            "answer": answer_normalized,
+        }
+
+    if len(normalized) != len(QUIZ_KEYS):
+        missing = set(QUIZ_KEYS) - set(normalized.keys())
+        raise ValueError(f"Quiz output missing keys: {', '.join(sorted(missing))}")
+
+    return normalized
+
+
 @app.route('/lessonMaker', methods=['POST'])
 def lessonMaker():
     data = request.get_json()   
@@ -174,47 +247,6 @@ lesson3 will be identify more difficult tasks and projects done with the user an
             return jsonify({"error": "Unable to parse lessons", "details": str(parse_err), "raw": raw_content}), 502
 
         return jsonify(lessons)
-    except requests.RequestException as e:
-        return jsonify({"error": "Request to Azure OpenAI failed.", "details": str(e)}), 502
-@app.route('/quizMaker', methods=['POST'])
-def quizMaker():
-    data = request.get_json()
-    content = str(data)
-    prompt = content
-    system_prompt = """Imagine you are on-board course maker and you have to create a lesson plan for new employees to prepared for their new job.
-Based on the following lesson plan please make a json with 3 true false quiz questions to test the employee on their knowledge of the topic labeled q1, q2, q3.
-with each q their should be one member for the question it self called question and one member for the answer it self called answer that is either (true) for the true ones and (false) for the false ones"""
-    api_url = f"https://helloworld3028727102.openai.azure.com/openai/deployments/gpt-4o-mini/chat/completions?api-version=2025-01-01-preview"
-    headers = {
-        "Content-Type": "application/json",
-        "api-key": AZURE_OPENAI_API_KEY,
-    }
-    data = {
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": prompt}
-        ]
-    }
-    try:
-        response = requests.post(api_url, headers=headers, json=data, timeout=120)
-        if response.status_code != 200:
-            return jsonify({"error": "Bad call response", "status_code": response.status_code}), 502
-
-        api_response = response.json()
-        raw_content = api_response['choices'][0]['message']['content']
-        try:
-            quiz_payload = _parse_model_payload(raw_content, QUIZ_KEYS)
-        except ValueError as parse_err:
-            return jsonify({"error": "Unable to parse quiz", "details": str(parse_err), "raw": raw_content}), 502
-
-        formatted = {}
-        for key, value in quiz_payload.items():
-            if isinstance(value, dict):
-                formatted[f"{key}_question"] = value.get("question", "")
-                formatted[f"{key}_answer"] = value.get("answer", "")
-            else:
-                formatted[f"{key}_question"] = value
-        return jsonify(formatted)
     except requests.RequestException as e:
         return jsonify({"error": "Request to Azure OpenAI failed.", "details": str(e)}), 502
 @app.route('/chatBot', methods=['POST'])

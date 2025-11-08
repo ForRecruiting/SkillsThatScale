@@ -8,6 +8,7 @@
 <body>
     <form>
         <input type="text" id="EID" placeholder="EID">
+        <input type="text" id="learner" placeholder="Password">
         <input type="radio" name="Admin" value="admin" required>
         <button type="submit">Login</button>
     </form>
@@ -20,7 +21,7 @@
             const Admin = document.querySelector('input[name="Admin"]:checked').value;
             const input = EID.length > 0 ? EID : "admin";
             if (input == "admin") {
-                window.location.href = "/adminHomePage";
+                window.location.href = "/lessonMakerPage";
             } else {
                 fetch("/getEmployee", {
                 method: "POST",
