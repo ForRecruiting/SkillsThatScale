@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Optional, List, Dict, Tuple
 from PIL import Image, ImageDraw, ImageFont
 AZURE_OPENAI_API_KEY = os.getenv("AZURE_OPENAI_API_KEY")
-LESSON_PLAN_SAS_URL = "https://compscihowto.blob.core.windows.net/skillsthatscale?sp=rl&st=2025-11-07T23:12:14Z&se=2025-11-08T07:27:14Z&sv=2024-11-04&sr=c&sig=xWHvS5R6ML%2BIFL3wwcPHtzv1JT4LMAGwq%2FSjmTg7am0%3D"
+LESSON_PLAN_SAS_URL = "https://compscihowto.blob.core.windows.net/skillsthatscale?sp=r&st=2025-11-08T11:20:18Z&se=2025-11-08T19:35:18Z&sv=2024-11-04&sr=c&sig=1Uw1mlK50dXXbkB1TNUSh43cI3oOJAuh8DfhTw42Qis%3D"
 DEFAULT_LESSON_PLAN_FILES = ["lessonPlan1.json", "lessonPlan2.json", "lessonPlan3.json"]
 APP_ROOT = Path(__file__).resolve().parent
 
