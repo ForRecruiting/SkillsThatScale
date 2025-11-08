@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <form id="form">
+         <input id="profession" type="text" placeholder="Profession Name">
+        <br>
+        <button type="button" onclick="addFields()">Add fields</button>
+        <br>
+         <input id="skill1" type="text" placeholder="Skill 1">
+        <br>
+        <button type="submit">Submit</button>
+    </form>
+    
+    <div id="lessons"></div>
+    <script>
+         let skillCount = 1;
+        function addFields() {
+            const form = document.getElementById("form");
+             const submitButton = form.querySelector('button[type="submit"]');
+
+             skillCount += 1;
+             const input = document.createElement("input");
+             input.type = "text";
+             input.id = "skill" + skillCount;
+             input.placeholder = "Skill " + skillCount;
+             form.insertBefore(document.createElement("br"), submitButton);
+             form.insertBefore(input, submitButton);
+             form.insertBefore(document.createElement("br"), submitButton);
+        }
+        const form = document.querySelector('form');
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const profession = document.getElementById("profession").value;
+             const skills = [];
+             for (let i = 1; i <= skillCount; i++) {
+                 const skillInput = document.getElementById("skill" + i);
+                 if (skillInput) {
+                     skills.push(skillInput.value);
+                 }
+            }
+            for(let i = 0; i < skills.length; i++) {
+                fetch("/lessonMaker", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({profession: profession, skill: skills[i]})
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log(data);
+                    const lessons = document.getElementById("lessons");
+                    const skill = document.createElement("h4");
+                    skill.innerHTML = skills[i];
+                    lessons.appendChild(skill);
+                    const lesson = document.createElement("p");
+                    lesson.innerHTML = "Lesson 1: <br>" + data.lesson1;
+                    lessons.appendChild(lesson);
+                    const lesson2 = document.createElement("p");
+                    lesson2.innerHTML = "Lesson 2: <br>" + data.lesson2;
+                    lessons.appendChild(lesson2);
+                    const lesson3 = document.createElement("p");
+                    lesson3.innerHTML = "Lesson 3: <br>" + data.lesson3;
+                    lessons.appendChild(lesson3);
+                })
+                .catch(error => {
+                    console.error("POST error:", error);
+                });
+            }
+            });
+        </script>
+    </body>
+</html>

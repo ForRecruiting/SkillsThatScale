@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <main>
+        <h1>Lesson Plans</h1>
+        {% if errors %}
+            <section>
+                <h2>Errors</h2>
+                <ul>
+                    {% for error in errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+        {% for lesson in lessons %}
+            <section>
+                <h2>{{ lesson.filename }}</h2>
+                <article>
+                    <h3>Lesson 1</h3>
+                    <p>{{ lesson.lesson1 }}</p>
+                </article>
+                <article>
+                    <h3>Lesson 2</h3>
+                    <p>{{ lesson.lesson2 }}</p>
+                </article>
+                <article>
+                    <h3>Lesson 3</h3>
+                    <p>{{ lesson.lesson3 }}</p>
+                </article>
+            </section>
+        {% endfor %}
+    </main>
+</body>
+</html>

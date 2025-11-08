@@ -6,6 +6,10 @@
     <title>Document</title>
 </head>
 <body>
+    <nav>
+        <a href="/lessonMakerPage">Lesson Maker</a>
+        <a href="/">Display Lessons</a>
+    </nav>
     <form>
         <input type="text" id="question" placeholder="Enter your question">
         <input type="text" id="profession" placeholder="Enter your profession">
@@ -14,10 +18,8 @@
     <p id="answer"></p>
     <script>
         const form = document.querySelector('form');
-
         form.addEventListener('submit', (event) => {
             event.preventDefault();
-
             fetch("/chatBot", {
                 method: "POST",
                 headers: {
@@ -25,12 +27,7 @@
                 },
                 body: JSON.stringify({question: document.getElementById("question").value, profession: document.getElementById("profession").value})
             })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error(`Network response was not ok: ${response.status}`);
-                }
-                return response.json();
-            })
+            .then(response => response.json())
             .then(data => {
                 document.getElementById("answer").innerHTML = data.answer;
             })

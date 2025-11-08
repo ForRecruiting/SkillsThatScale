@@ -1,18 +1,136 @@
 from flask import Flask, request, jsonify, render_template
 import requests
-import time
 import os
+import json
+import re
+from typing import Optional, List, Dict, Tuple
 AZURE_OPENAI_API_KEY = os.getenv("AZURE_OPENAI_API_KEY")
+LESSON_PLAN_SAS_URL = "https://compscihowto.blob.core.windows.net/skillsthatscale?sp=rl&st=2025-11-07T23:12:14Z&se=2025-11-08T07:27:14Z&sv=2024-11-04&sr=c&sig=xWHvS5R6ML%2BIFL3wwcPHtzv1JT4LMAGwq%2FSjmTg7am0%3D"
+LESSON_PLAN_FILES = [
+    "lessonPlan1.json",
+    "lessonPlan2.json",
+    "lessonPlan3.json",
+]
 
 app = Flask(__name__)
 
 
-@app.route('/index')
-def index():
-    return render_template('index.html')
-@app.route('/')
+@app.route('/chatbot')
 def chatbotPage():
     return render_template('chatbot.html')
+@app.route('/lessonMakerPage')
+def lessonMakerPage():
+    return render_template('lessonMaker.html')
+LESSON_KEYS = ("lesson1", "lesson2", "lesson3")
+QUIZ_KEYS = ("q1", "q2", "q3")
+@app.route('/displayLessonPage')
+def displayLessonPage():
+    lesson_payloads: List[Dict[str, object]] = []
+    load_errors: List[str] = []
+
+    for filename in LESSON_PLAN_FILES:
+        try:
+            content = _fetch_lesson_plan(filename)
+            lesson_payloads.append({
+                "filename": filename,
+                "lesson1": content.get("lesson1", ""),
+                "lesson2": content.get("lesson2", ""),
+                "lesson3": content.get("lesson3", "")
+            })
+        except requests.RequestException as err:
+            load_errors.append(f"Failed to load {filename}: {err}")
+        except (ValueError, json.JSONDecodeError) as err:
+            load_errors.append(f"Invalid JSON in {filename}: {err}")
+
+    return render_template(
+        'displayLesson.html',
+        lessons=lesson_payloads,
+        errors=load_errors
+    )
+@app.route('/')
+def quizPage():
+    try:
+        questions_payload = _fetch_lesson_plan("questions.json")
+        quiz_data = questions_payload.get("quiz", {})
+    except requests.RequestException as err:
+        return render_template('quiz.html', quiz={}, errors=[f"Failed to load quiz: {err}"])
+    except (ValueError, json.JSONDecodeError) as err:
+        return render_template('quiz.html', quiz={}, errors=[f"Invalid quiz JSON: {err}"])
+
+    return render_template('quiz.html', quiz=quiz_data, errors=[])
+@app.route('/userHomepagePage')
+def userHomepage():
+    return render_template('userHomepage.html')
+
+def _strip_code_fence(raw_content: str) -> str:
+    content = raw_content.strip()
+    if content.startswith("```"):
+        content = re.sub(r"^```(?:json)?", "", content, count=1, flags=re.IGNORECASE).strip()
+        if content.endswith("```"):
+            content = content[:-3].strip()
+    return content
+
+
+def _extract_first_json_block(content: str) -> Optional[str]:
+    match = re.search(r"\{.*\}", content, re.DOTALL)
+    return match.group(0) if match else None
+
+
+def _fallback_key_extraction(content: str, keys) -> dict:
+    extracted = {}
+    for key in keys:
+        pattern = rf'"{key}"\s*:\s*"(?P<value>.*?)"'
+        match = re.search(pattern, content, re.DOTALL)
+        if match:
+            value = re.sub(r"\s+", " ", match.group("value")).strip()
+            extracted[key] = value
+    return extracted
+
+
+def _parse_model_payload(raw_content, keys):
+    if isinstance(raw_content, dict):
+        return {key: raw_content.get(key, "") for key in keys}
+
+    if not isinstance(raw_content, str):
+        raise ValueError("Model response content is not string or dict.")
+
+    content = _strip_code_fence(raw_content)
+
+    json_candidate = _extract_first_json_block(content)
+    if json_candidate:
+        try:
+            parsed = json.loads(json_candidate)
+            return {key: parsed.get(key, "") for key in keys}
+        except json.JSONDecodeError:
+            pass
+
+    extracted = _fallback_key_extraction(content, keys)
+    if extracted:
+        return {key: extracted.get(key, "") for key in keys}
+
+    raise ValueError("Unable to parse expected members from model response.")
+
+
+def _split_sas_url(sas_url: str) -> Tuple[str, str]:
+    try:
+        base, query = sas_url.split("?", 1)
+    except ValueError as exc:
+        raise ValueError("Invalid SAS URL format; missing query string.") from exc
+    return base.rstrip("/"), query
+
+
+def _build_blob_url(filename: str) -> str:
+    base, query = _split_sas_url(LESSON_PLAN_SAS_URL)
+    return f"{base}/{filename}?{query}"
+
+
+def _fetch_lesson_plan(filename: str) -> Dict[str, str]:
+    blob_url = _build_blob_url(filename)
+    response = requests.get(blob_url, timeout=30)
+    response.raise_for_status()
+    return response.json()
+
+
 @app.route('/lessonMaker', methods=['POST'])
 def lessonMaker():
     data = request.get_json()   
@@ -36,20 +154,19 @@ lesson3 will be identify more difficult tasks and projects done with the user an
     }
     try:
         response = requests.post(api_url, headers=headers, json=data, timeout=120)
-        if response.status_code == 200:
-            api_response = response.json()
-            content = api_response['choices'][0]['message']['content']
-            lesson1 = content['lesson1']
-            lesson2 = content['lesson2']
-            lesson3 = content['lesson3']
-            return jsonify({"lesson1": lesson1, "lesson2": lesson2, "lesson3": lesson3})
-        else:
-            return f"Bad call response code {response.status_code}"
+        if response.status_code != 200:
+            return jsonify({"error": "Bad call response", "status_code": response.status_code}), 502
+
+        api_response = response.json()
+        raw_content = api_response['choices'][0]['message']['content']
+        try:
+            lessons = _parse_model_payload(raw_content, LESSON_KEYS)
+        except ValueError as parse_err:
+            return jsonify({"error": "Unable to parse lessons", "details": str(parse_err), "raw": raw_content}), 502
+
+        return jsonify(lessons)
     except requests.RequestException as e:
-        last_err = RuntimeError(f"Request to Azure OpenAI failed: {e}")
-        time.sleep(delay_seconds)
-        delay_seconds *= 2
-        return last_err
+        return jsonify({"error": "Request to Azure OpenAI failed.", "details": str(e)}), 502
 @app.route('/quizMaker', methods=['POST'])
 def quizMaker():
     data = request.get_json()
@@ -71,23 +188,26 @@ with each q their should be one member for the question it self called question 
     }
     try:
         response = requests.post(api_url, headers=headers, json=data, timeout=120)
-        if response.status_code == 200:
-            api_response = response.json()
-            content = api_response['choices'][0]['message']['content']
-            question1 = content['q1']['question']
-            question2 = content['q2']['question']
-            question3 = content['q3']['question']
-            answer1 = content['q1']['answer']
-            answer2 = content['q2']['answer']
-            answer3 = content['q3']['answer']
-            return jsonify({"question1": question1, "answer1": answer1, "question2": question2, "answer2": answer2, "question3": question3, "answer3": answer3})
-        else:
-            return f"Bad call response code {response.status_code}"
+        if response.status_code != 200:
+            return jsonify({"error": "Bad call response", "status_code": response.status_code}), 502
+
+        api_response = response.json()
+        raw_content = api_response['choices'][0]['message']['content']
+        try:
+            quiz_payload = _parse_model_payload(raw_content, QUIZ_KEYS)
+        except ValueError as parse_err:
+            return jsonify({"error": "Unable to parse quiz", "details": str(parse_err), "raw": raw_content}), 502
+
+        formatted = {}
+        for key, value in quiz_payload.items():
+            if isinstance(value, dict):
+                formatted[f"{key}_question"] = value.get("question", "")
+                formatted[f"{key}_answer"] = value.get("answer", "")
+            else:
+                formatted[f"{key}_question"] = value
+        return jsonify(formatted)
     except requests.RequestException as e:
-        last_err = RuntimeError(f"Request to Azure OpenAI failed: {e}")
-        time.sleep(delay_seconds)
-        delay_seconds *= 2
-        return last_err
+        return jsonify({"error": "Request to Azure OpenAI failed.", "details": str(e)}), 502
 @app.route('/chatBot', methods=['POST'])
 def chatbot():
     data = request.get_json()
@@ -115,9 +235,11 @@ def chatbot():
         else:
             return f"Bad call response code {response.status_code}"
     except requests.RequestException as e:
-        last_err = RuntimeError(f"Request to Azure OpenAI failed: {e}")
-        time.sleep(delay_seconds)
-        delay_seconds *= 2
-        return last_err
+        return jsonify({"error": "Request to Azure OpenAI failed.", "details": str(e)}), 502
+
+
+
+
+
 if __name__ == '__main__':
     app.run(debug=True)
