@@ -1,78 +1,188 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Admin Panel – Create Lesson</title>
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/lesson-maker.css') }}">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <form id="form">
-         <input id="profession" type="text" placeholder="Profession Name">
-        <br>
-        <button type="button" onclick="addFields()">Add fields</button>
-        <br>
-         <input id="skill1" type="text" placeholder="Skill 1">
-        <br>
-        <button type="submit">Submit</button>
-    </form>
-    
-    <div id="lessons"></div>
-    <script>
-         let skillCount = 1;
-        function addFields() {
-            const form = document.getElementById("form");
-             const submitButton = form.querySelector('button[type="submit"]');
+	<header class="header">
+		<div class="container header-inner">
+			<h1 class="title">Create Lesson</h1>
+			<nav class="actions">
+				<a class="pill pill--outline" href="{{ url_for('adminHomePage') }}">Back to Admin Panel</a>
+			</nav>
+		</div>
+	</header>
 
-             skillCount += 1;
-             const input = document.createElement("input");
-             input.type = "text";
-             input.id = "skill" + skillCount;
-             input.placeholder = "Skill " + skillCount;
-             form.insertBefore(document.createElement("br"), submitButton);
-             form.insertBefore(input, submitButton);
-             form.insertBefore(document.createElement("br"), submitButton);
-        }
-        const form = document.querySelector('form');
-        form.addEventListener('submit', (event) => {
-            event.preventDefault();
-            const profession = document.getElementById("profession").value;
-             const skills = [];
-             for (let i = 1; i <= skillCount; i++) {
-                 const skillInput = document.getElementById("skill" + i);
-                 if (skillInput) {
-                     skills.push(skillInput.value);
-                 }
-            }
-            for(let i = 0; i < skills.length; i++) {
-                fetch("/lessonMaker", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({profession: profession, skill: skills[i]})
-                })
-                .then(response => response.json())
-                .then(data => {
-                    console.log(data);
-                    const lessons = document.getElementById("lessons");
-                    const skill = document.createElement("h4");
-                    skill.innerHTML = skills[i];
-                    lessons.appendChild(skill);
-                    const lesson = document.createElement("p");
-                    lesson.innerHTML = "Lesson 1: <br>" + data.lesson1;
-                    lessons.appendChild(lesson);
-                    const lesson2 = document.createElement("p");
-                    lesson2.innerHTML = "Lesson 2: <br>" + data.lesson2;
-                    lessons.appendChild(lesson2);
-                    const lesson3 = document.createElement("p");
-                    lesson3.innerHTML = "Lesson 3: <br>" + data.lesson3;
-                    lessons.appendChild(lesson3);
-                })
-                .catch(error => {
-                    console.error("POST error:", error);
-                });
-            }
-            });
-        </script>
-    </body>
+	<main class="container content">
+		<form id="createLessonForm" class="form" autocomplete="off">
+			<div class="field">
+				<label for="jobTitle">Job Title / Profession</label>
+				<input id="jobTitle" name="jobTitle" type="text" placeholder="e.g., Cybersecurity Specialist" required>
+			</div>
+
+			<div class="skills">
+				<div class="skills-header">
+					<h2>Skills</h2>
+					<button id="addSkillBtn" type="button" class="btn" aria-label="Add Skill">Add Skill</button>
+				</div>
+				<div id="skillsList" class="skills-list" aria-live="polite"></div>
+				<p id="skillsHint" class="hint" aria-live="polite">Add up to 10 skills.</p>
+			</div>
+
+			<div class="form-actions">
+				<button type="submit" class="btn btn--primary">Generate Lesson</button>
+			</div>
+		</form>
+
+		<section id="lessonsOutput" class="lessons-output" aria-live="polite"></section>
+	</main>
+
+	<script>
+		(() => {
+			'use strict';
+
+			const MAX_SKILLS = 10;
+			const skillsList = document.getElementById('skillsList');
+			const addSkillBtn = document.getElementById('addSkillBtn');
+			const form = document.getElementById('createLessonForm');
+			const skillsHint = document.getElementById('skillsHint');
+			const lessonsOutput = document.getElementById('lessonsOutput');
+
+			function createSkillRow(value = '') {
+				const row = document.createElement('div');
+				row.className = 'skill-row';
+
+				const input = document.createElement('input');
+				input.type = 'text';
+				input.placeholder = 'e.g., Risk assessment, incident response, etc...';
+				input.value = value;
+				input.setAttribute('aria-label', 'Skill');
+
+				const removeBtn = document.createElement('button');
+				removeBtn.type = 'button';
+				removeBtn.className = 'btn btn--danger';
+				removeBtn.textContent = 'Remove';
+				removeBtn.addEventListener('click', () => {
+					row.remove();
+					ensureAtLeastOneRow();
+					updateControls();
+				});
+
+				row.appendChild(input);
+				row.appendChild(removeBtn);
+				return row;
+			}
+
+			function ensureAtLeastOneRow() {
+				if (!skillsList.children.length) {
+					skillsList.appendChild(createSkillRow(''));
+				}
+			}
+
+			function updateControls() {
+				const count = skillsList.children.length;
+				const atMax = count >= MAX_SKILLS;
+				addSkillBtn.disabled = atMax;
+				addSkillBtn.setAttribute('aria-disabled', atMax ? 'true' : 'false');
+				skillsHint.textContent = atMax ? `Maximum of ${MAX_SKILLS} skills reached.` : `Add up to ${MAX_SKILLS} skills.`;
+			}
+
+			ensureAtLeastOneRow();
+			updateControls();
+
+			addSkillBtn.addEventListener('click', () => {
+				if (skillsList.children.length < MAX_SKILLS) {
+					skillsList.appendChild(createSkillRow(''));
+					updateControls();
+				}
+			});
+
+			function renderLessonCard(skillName, lessonData) {
+				const card = document.createElement('article');
+				card.className = 'lesson-card';
+
+				const heading = document.createElement('h3');
+				heading.textContent = skillName;
+				card.appendChild(heading);
+
+				if (lessonData && !lessonData.error) {
+					const lessonImages = lessonData.lesson_images || {};
+					['lesson1', 'lesson2', 'lesson3'].forEach((key, index) => {
+						const wrapper = document.createElement('div');
+						wrapper.className = 'lesson-entry';
+
+						const paragraph = document.createElement('p');
+						paragraph.innerHTML = `<strong>Lesson ${index + 1}:</strong> ${lessonData[key] || 'Not provided.'}`;
+						wrapper.appendChild(paragraph);
+
+						const imageUrl = lessonImages[key];
+						if (imageUrl) {
+							const image = document.createElement('img');
+							image.src = imageUrl;
+							image.alt = `${skillName} lesson ${index + 1} illustration`;
+							image.loading = 'lazy';
+							image.className = 'lesson-image';
+							wrapper.appendChild(image);
+						}
+
+						card.appendChild(wrapper);
+					});
+				} else {
+					const message = document.createElement('p');
+					message.className = 'lesson-card__error';
+					message.textContent = lessonData?.error || 'Unable to generate lesson for this skill.';
+					card.appendChild(message);
+				}
+				return card;
+			}
+
+			form.addEventListener('submit', async (event) => {
+				event.preventDefault();
+				const profession = (document.getElementById('jobTitle').value || '').trim();
+				const skills = Array.from(skillsList.querySelectorAll('input[type="text"]'))
+					.map(i => i.value.trim())
+					.filter(v => v.length);
+
+				if (!profession) {
+					alert('Please provide a job title or profession.');
+					return;
+				}
+				if (!skills.length) {
+					alert('Please add at least one skill.');
+					return;
+				}
+
+				lessonsOutput.innerHTML = '';
+
+				for (const skill of skills) {
+					const placeholder = renderLessonCard(skill, { error: 'Generating lessons...' });
+					lessonsOutput.appendChild(placeholder);
+					try {
+						const response = await fetch("{{ url_for('lessonMaker') }}", {
+							method: "POST",
+							headers: { "Content-Type": "application/json" },
+							body: JSON.stringify({ profession, skill })
+						});
+						if (!response.ok) {
+							const payload = await response.json().catch(() => ({}));
+							throw new Error(payload.error || `Failed with ${response.status}`);
+						}
+						const data = await response.json();
+						placeholder.replaceWith(renderLessonCard(skill, data));
+					} catch (error) {
+						console.error("Lesson generation error:", error);
+						placeholder.replaceWith(renderLessonCard(skill, { error: error.message || 'An unexpected error occurred.' }));
+					}
+				}
+			});
+		})();
+	</script>
+</body>
 </html>

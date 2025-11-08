@@ -1,49 +1,198 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>SkillsThatScale – Lesson Plan</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/lesson-tts.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <nav>
-        <a href="/">Home</a>
-        <a href="/displayLessonPage">Lessons</a>
-        <a href="/chatbot">Chatbot</a>
-        <a href="/quizPage">Quiz</a>
-    </nav>
-    <main>
-        <h1>Lesson Plans</h1>
-        {% if errors %}
-            <section>
-                <h2>Errors</h2>
-                <ul>
-                    {% for error in errors %}
-                        <li>{{ error }}</li>
+    <div class="lesson-tts">
+        <header class="header">
+            <div class="header-inner">
+                <div class="aa-logo">
+                    <img src="https://www.figma.com/api/mcp/asset/4feebbec-d15b-437a-b63a-ab1b69b2aa6c" alt="American Airlines">
+                </div>
+                <nav class="nav" aria-label="Primary">
+                    <a class="nav-link" href="{{ url_for('userHomepage') }}">Home</a>
+                    <a class="nav-link" href="{{ url_for('chatbotPage') }}">ChatBot</a>
+                    <a class="nav-link" href="{{ url_for('quizPage') }}">Quiz</a>
+                    <a class="nav-pill nav-pill--active-red" href="{{ url_for('displayLessonPage') }}" aria-current="page">Lesson Plan</a>
+                </nav>
+                <div class="actions">
+                    <span class="username" id="header-username">Team Member</span>
+                    <a class="pill pill--outline-red pill--logout" href="{{ url_for('loginPage') }}">Logout</a>
+                    <img class="profile" src="https://www.figma.com/api/mcp/asset/6f3d2a90-fdf9-41fd-9f40-973a778cb180" alt="Profile">
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+            <section class="intro">
+                <h1 class="headline">Hey <span class="text-red" id="headline-name">Team Member</span>, welcome to your Lesson Plan!</h1>
+                <p class="subline">Review your tailored training modules below and use text-to-speech for on-the-go learning.</p>
+                <div class="tts" aria-hidden="true">
+                    <img src="https://www.figma.com/api/mcp/asset/8e3979b3-1655-4659-8879-3949880579f5" alt="" class="tts-icon">
+                    <span class="tts-label">Text-to-Speech</span>
+                </div>
+            </section>
+
+            {% if errors %}
+                <section class="lessons">
+                    <article class="lesson">
+                        <h3>We hit a little turbulence</h3>
+                        <ul>
+                            {% for error in errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </article>
+                </section>
+            {% endif %}
+
+            {% if lessons %}
+                <section class="lessons">
+                    {% for lesson in lessons %}
+                        <article class="lesson">
+                            <h3>{{ lesson.filename or ("Lesson Plan " ~ loop.index) }}</h3>
+                            <p><strong>Lesson 1:</strong> {{ lesson.lesson1 }}</p>
+                            <p><strong>Lesson 2:</strong> {{ lesson.lesson2 }}</p>
+                            <p><strong>Lesson 3:</strong> {{ lesson.lesson3 }}</p>
+                            <div class="tts-controls">
+                                <button type="button" class="btn btn--speak tts-speak">
+                                    Play Audio
+                                </button>
+                                <button type="button" class="btn btn--download tts-download">
+                                    Download MP3
+                                </button>
+                            </div>
+                        </article>
                     {% endfor %}
-                </ul>
+                </section>
+            {% else %}
+                <section class="lessons">
+                    <article class="lesson">
+                        <h3>No lessons yet</h3>
+                        <p>Your generated lesson plans will appear here once available.</p>
+                    </article>
+                </section>
+            {% endif %}
+
+            <section class="cta">
+                <p>When you feel ready, head over to your quiz and put your knowledge to the test!</p>
             </section>
-        {% endif %}
-        {% for lesson in lessons %}
-            <section>
-                <h2>{{ lesson.filename }}</h2>
-                <article>
-                    <h3>Lesson 1</h3>
-                    <p>{{ lesson.lesson1 }}</p>
-                </article>
-                <article>
-                    <h3>Lesson 2</h3>
-                    <p>{{ lesson.lesson2 }}</p>
-                </article>
-                <article>
-                    <h3>Lesson 3</h3>
-                    <p>{{ lesson.lesson3 }}</p>
-                </article>
+
+            <section class="audio-block" aria-live="polite">
+                <h2 class="headline headline--small">Audio Playback</h2>
+                <audio id="tts-player" controls></audio>
+                <p id="tts-status" class="audio-status"></p>
             </section>
-        {% endfor %}
-    </main>
+        </main>
+    </div>
+
     <script>
-        const job = localStorage.getItem("job");
+        (function syncProfile() {
+            let name = "Team Member";
+            try {
+                name = localStorage.getItem("name") || name;
+            } catch (error) {
+                console.warn("Unable to read local storage:", error);
+            }
+            const nameTargets = [
+                document.getElementById("header-username"),
+                document.getElementById("headline-name"),
+            ].filter(Boolean);
+            nameTargets.forEach(node => node.textContent = name);
+        })();
+    </script>
+
+    <script>
+        const ELEVENLABS_API_KEY = "sk_4e21deaec53063defc1ae441ed3f76948792beb74679b6c3";
+        const VOICE_ID = "pNInz6obpgDQGcFmaJgB";
+
+        const player = document.getElementById("tts-player");
+        const statusEl = document.getElementById("tts-status");
+
+        function setTtsStatus(message, isError = false) {
+            statusEl.textContent = message;
+            statusEl.style.color = isError ? "#b00020" : "#000";
+        }
+
+        async function callElevenLabsTTS(text, model = "eleven_multilingual_v2") {
+            const endpoint = `https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}`;
+            const resp = await fetch(endpoint, {
+                method: "POST",
+                headers: {
+                    "xi-api-key": ELEVENLABS_API_KEY,
+                    "Accept": "audio/mpeg",
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ text: text, model_id: model })
+            });
+
+            if (!resp.ok) {
+                const textErr = await resp.text().catch(() => "");
+                throw new Error(`API request failed: ${resp.status} ${resp.statusText} ${textErr}`);
+            }
+
+            return await resp.blob();
+        }
+
+        function gatherLessonText(section) {
+            return Array.from(section.querySelectorAll("p"))
+                .map(p => p.textContent.replace(/^Lesson \d:\s*/i, "").trim())
+                .filter(Boolean)
+                .join("\n\n");
+        }
+
+        document.querySelectorAll(".tts-speak").forEach(button => {
+            button.addEventListener("click", async () => {
+                const section = button.closest(".lesson");
+                const text = gatherLessonText(section);
+                if (!text) {
+                    setTtsStatus("No lesson text found to speak.", true);
+                    return;
+                }
+                try {
+                    setTtsStatus("Requesting audio from ElevenLabs...");
+                    const audioBlob = await callElevenLabsTTS(text);
+                    player.src = URL.createObjectURL(audioBlob);
+                    await player.play();
+                    setTtsStatus("Playing audio.");
+                } catch (error) {
+                    console.error(error);
+                    setTtsStatus(`Error: ${error.message}`, true);
+                }
+            });
+        });
+
+        document.querySelectorAll(".tts-download").forEach(button => {
+            button.addEventListener("click", async () => {
+                const section = button.closest(".lesson");
+                const text = gatherLessonText(section);
+                if (!text) {
+                    setTtsStatus("No lesson text found to download.", true);
+                    return;
+                }
+                try {
+                    setTtsStatus("Generating audio for download...");
+                    const audioBlob = await callElevenLabsTTS(text);
+                    const url = URL.createObjectURL(audioBlob);
+                    const anchor = document.createElement("a");
+                    anchor.href = url;
+                    anchor.download = `${section.querySelector("h3")?.textContent || "lesson"}-tts.mp3`;
+                    anchor.click();
+                    setTtsStatus("Download started.");
+                } catch (error) {
+                    console.error(error);
+                    setTtsStatus(`Error: ${error.message}`, true);
+                }
+            });
+        });
     </script>
 </body>
 </html>

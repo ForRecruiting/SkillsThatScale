@@ -1,0 +1,156 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --blue: #0078d2;
+    --red: #c30019;
+    --bg: #e8e8e8;
+    --ink: #000;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+}
+
+.lesson-tts { min-height: 100vh; }
+
+/* Header */
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #e7e7e8;
+    border-bottom: 1px solid #000;
+}
+
+.header-inner {
+    max-width: 1266px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 16px;
+    gap: 16px;
+}
+
+.aa-logo { width: clamp(120px, 14vw, 178px); height: auto; display: flex; align-items: center; }
+.aa-logo img { width: 100%; height: auto; object-fit: contain; }
+
+.nav { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.nav-link { font-weight: 600; color: #63666d; text-decoration: none; font-size: clamp(14px, 2.6vw, 16px); }
+.is-disabled { pointer-events: none; opacity: 0.6; }
+.nav-pill { display: inline-flex; align-items: center; justify-content: center; height: 42px; padding: 0 20px; border-radius: 80px; border: 2.5px solid transparent; font-weight: 600; text-decoration: none; color: #63666d; }
+.nav-pill--active-red { color: var(--red); border-color: var(--red); }
+
+.actions { display: flex; align-items: center; gap: 12px; }
+.pill { display: inline-flex; align-items: center; justify-content: center; height: 42px; padding: 0 20px; border-radius: 80px; font-weight: 600; text-decoration: none; }
+.pill--outline-red { color: var(--red); border: 2.5px solid var(--red); background: transparent; }
+.pill--logout { transition: all 0.3s ease; }
+.pill--logout:hover { background: var(--red); color: white; }
+.username { font-weight: 600; font-size: 16px; color: var(--ink); }
+.profile { width: 61px; height: 61px; object-fit: contain; }
+
+/* Content */
+.container { max-width: 1008px; margin: 0 auto; padding: 24px 16px 64px; }
+
+.intro { text-align: center; margin-top: 8px; }
+.headline { font-size: 40.6px; font-weight: 600; letter-spacing: 1.62px; }
+.text-red { color: var(--red); }
+.subline { margin-top: 10px; font-size: 27.2px; }
+
+.tts { margin-top: 18px; display: inline-flex; gap: 10px; align-items: center; }
+.tts-icon { width: 58px; height: 58px; object-fit: contain; }
+.tts-label { font-size: 27.2px; }
+
+.lessons { margin-top: 28px; display: grid; gap: 36px; }
+.lesson h3 { font-size: 27.2px; margin-bottom: 10px; }
+.lesson p { font-size: 24.5px; line-height: 1.43; color: #2b2b2b; }
+
+.tts-controls {
+    margin-top: 16px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-weight: 600;
+    background: #fff;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+}
+
+.btn--speak {
+    border: 1px solid var(--red);
+    color: var(--red);
+}
+
+.btn--speak:hover {
+    background: var(--red);
+    color: #fff;
+}
+
+.btn--download {
+    border: 1px solid var(--blue);
+    color: var(--blue);
+}
+
+.btn--download:hover {
+    background: var(--blue);
+    color: #fff;
+}
+
+.audio-block {
+    margin-top: 40px;
+}
+
+.audio-block audio {
+    width: 100%;
+    margin-top: 12px;
+}
+
+.audio-status {
+    margin-top: 8px;
+}
+
+.headline--small {
+    font-size: 28px;
+}
+
+.cta { text-align: center; margin-top: 40px; }
+.cta p { font-size: 40.6px; font-weight: 600; letter-spacing: 1.62px; }
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .headline, .cta p { font-size: 34px; }
+    .subline, .tts-label { font-size: 22px; }
+}
+@media (max-width: 900px) {
+    .aa-logo { width: 140px; }
+    .profile { width: 48px; height: 48px; }
+    .pill, .nav-pill { height: 36px; padding: 0 14px; }
+    .username { display: none; }
+    .nav { gap: 14px; }
+}
+@media (max-width: 680px) {
+    .header-inner { flex-wrap: wrap; }
+    .nav { flex: 1 1 100%; flex-wrap: wrap; justify-content: center; }
+    .aa-logo { width: 120px; }
+    .profile { width: 40px; height: 40px; }
+    .header-inner { padding: 14px 12px; }
+    .headline, .cta p { font-size: 28px; }
+    .subline { font-size: 18px; }
+    .lesson h3 { font-size: 22px; }
+    .lesson p { font-size: 18px; }
+}
+

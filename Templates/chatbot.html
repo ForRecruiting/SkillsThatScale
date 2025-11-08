@@ -1,41 +1,189 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>SkillsThatScale – ChatBot</title>
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+	<meta name="color-scheme" content="light">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <nav>
-        <a href="/">Home</a>
-        <a href="/displayLessonPage">Lessons</a>
-        <a href="/chatbot">Chatbot</a>
-        <a href="/quizPage">Quiz</a>
-    </nav>
-    <form>
-        <input type="text" id="question" placeholder="Enter your question">
-        <button type="submit">Submit</button>
-    </form>
-    <p id="answer"></p>
-    <script>
-        const form = document.querySelector('form');
-        form.addEventListener('submit', (event) => {
-            event.preventDefault();
-            fetch("/chatBot", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({question: document.getElementById("question").value, profession: localStorage.getItem("job")})
-            })
-            .then(response => response.json())
-            .then(data => {
-                document.getElementById("answer").innerHTML = data.answer;
-            })
-            .catch(error => {
-                console.error("POST error:", error);
-            });
-        });
-    </script>
+	<div class="chatbot">
+		<header class="header">
+			<div class="header-inner">
+				<div class="aa-logo">
+					<img src="https://www.figma.com/api/mcp/asset/de02d21f-9c4a-4baa-a780-21e4d474a78f" alt="American Airlines">
+				</div>
+				<nav class="nav" aria-label="Primary">
+					<a class="nav-link" href="{{ url_for('userHomepage') }}">Home</a>
+					<a class="nav-pill nav-pill--active" href="{{ url_for('chatbotPage') }}" aria-current="page">ChatBot</a>
+					<a class="nav-link" href="{{ url_for('quizPage') }}">Quiz</a>
+					<a class="nav-link" href="{{ url_for('adminHomePage') }}">Admin Panel</a>
+				</nav>
+				<div class="actions">
+					<span class="username" id="header-username">Team Member</span>
+					<a class="pill pill--outline pill--logout" href="{{ url_for('loginPage') }}">Logout</a>
+					<img class="profile" src="https://www.figma.com/api/mcp/asset/af6a8b8f-8ed1-4351-9ead-facd65410f24" alt="Profile">
+				</div>
+			</div>
+		</header>
+
+		<main class="layout">
+			<aside class="sidebar" aria-label="Conversation shortcuts">
+				<div class="user-row">
+					<img class="avatar" src="https://www.figma.com/api/mcp/asset/8d39a2ae-0e5a-4dd5-b14c-9c55bea94d83" alt="User avatar">
+					<div class="user-meta">
+						<div class="user-label">User</div>
+						<div class="user-name" id="sidebar-username">Team Member</div>
+						<div class="user-style" id="sidebar-style">Learning Type</div>
+					</div>
+				</div>
+				<div class="divider"></div>
+				<button class="side-btn" type="button">
+					<img src="https://www.figma.com/api/mcp/asset/dc2c3d39-ba22-41e4-a187-e5982ad5418a" alt="" class="btn-icon">
+					<span>Generate New Chat</span>
+				</button>
+				<button class="side-btn" type="button">
+					<img src="https://www.figma.com/api/mcp/asset/45131e6f-0754-4fe5-bb09-650d3bbb5fbf" alt="" class="btn-icon">
+					<span>Search Chat</span>
+				</button>
+				<h4 class="section-title">Pinned</h4>
+				<ul class="list">
+					<li>How many flights can I take...</li>
+					<li>What is our security policy...</li>
+				</ul>
+				<h4 class="section-title">Recent</h4>
+				<ul class="list">
+					<li>Where can I find the onboarding checklist?</li>
+					<li>How do I reset my device credentials?</li>
+					<li>Who approves cloud access requests?</li>
+					<li>How do I access training modules?</li>
+					<li>What is the remote work policy?</li>
+				</ul>
+			</aside>
+
+			<section class="content">
+				<div class="content-header">
+					<h1 class="welcome">Welcome Back <span class="text-red" id="content-username">Team Member</span></h1>
+					<img class="brand-mark" src="https://www.figma.com/api/mcp/asset/de02d21f-9c4a-4baa-a780-21e4d474a78f" alt="American Airlines">
+				</div>
+				<h2 class="prompt-title">What Can I Help With Today?</h2>
+
+                <form id="chatbot-form">
+					<div class="prompt-input">
+						<img class="left-icon" src="https://www.figma.com/api/mcp/asset/c406475a-479c-4e8c-9575-4fd8b4bbb273" alt="">
+						<input type="text" id="question" placeholder="Enter Question Here" aria-label="Enter Question Here" required>
+						<button type="submit" class="prompt-submit" id="chatbot-submit">
+							Generate
+						</button>
+					</div>
+				</form>
+
+				<div id="answer"></div>
+			</section>
+		</main>
+	</div>
+
+	<script>
+		function syncUserDetails() {
+			let name = "Team Member";
+			let learning = "Learning Type";
+			try {
+				name = localStorage.getItem("name") || name;
+				learning = localStorage.getItem("learningStyle") || learning;
+				const job = localStorage.getItem("job") || "";
+				document.body.dataset.jobTitle = job;
+			} catch (error) {
+				console.warn("Unable to access local storage:", error);
+			}
+			const styleLabel = {
+				visual: "Visual",
+				auditory: "Auditory",
+				readWrite: "Read/Write",
+				kinesthetic: "Kinesthetic"
+			}[learning] || learning;
+
+			const targets = [
+				{ id: "header-username", value: name },
+				{ id: "sidebar-username", value: name },
+				{ id: "content-username", value: name },
+				{ id: "sidebar-style", value: styleLabel }
+			];
+			targets.forEach(({ id, value }) => {
+				const node = document.getElementById(id);
+				if (node) node.textContent = value;
+			});
+		}
+		syncUserDetails();
+	</script>
+
+	<script>
+		const form = document.getElementById("chatbot-form");
+		const answerContainer = document.getElementById("answer");
+		const submitButton = document.getElementById("chatbot-submit");
+
+		form.addEventListener("submit", (event) => {
+			event.preventDefault();
+			const questionField = document.getElementById("question");
+			const prompt = questionField.value.trim();
+			if (!prompt) {
+				answerContainer.textContent = "Please enter a question to begin.";
+				return;
+			}
+
+			answerContainer.textContent = "Thinking...";
+			form.classList.add("is-loading");
+			if (submitButton) {
+				submitButton.disabled = true;
+			}
+
+			let profession = "";
+			try {
+				profession = localStorage.getItem("job") || "";
+			} catch (error) {
+				console.warn("Unable to read job title:", error);
+			}
+
+			fetch("{{ url_for('chatbot') }}", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json"
+				},
+				body: JSON.stringify({ question: prompt, profession })
+			})
+			.then(async (response) => {
+				const payload = await response.json().catch(() => ({}));
+				if (!response.ok) {
+					throw payload;
+				}
+				return payload;
+			})
+			.then(data => {
+				if (data.error) {
+					const details = Array.isArray(data.errors) ? data.errors.join(" ") : data.details || "";
+					answerContainer.textContent = details ? `${data.error} (${details})` : data.error;
+				} else if (data.answer) {
+					answerContainer.textContent = data.answer;
+				} else {
+					answerContainer.textContent = "No response received.";
+				}
+			})
+			.catch(error => {
+				console.error("Chatbot error:", error);
+				const message = Array.isArray(error?.errors) ? error.errors.join(" ") : (error?.error || error?.details || "Something went wrong. Please try again.");
+				answerContainer.textContent = message;
+			})
+			.finally(() => {
+				form.classList.remove("is-loading");
+				if (submitButton) {
+					submitButton.disabled = false;
+				}
+			});
+		});
+	</script>
 </body>
 </html>

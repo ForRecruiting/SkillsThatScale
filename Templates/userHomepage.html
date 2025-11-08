@@ -3,15 +3,286 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <meta name="description" content="SkillsThatScale transforms training into dynamic, personalized learning with AI-powered modules, quizzes, and chat support.">
+    <meta name="theme-color" content="#c30019">
+    <title>SkillsThatScale – Home</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+    <link rel="preload" as="image" href="https://www.figma.com/api/mcp/asset/d0b96b64-4e59-4cfa-a447-627b274287b6" fetchpriority="high">
+    <link rel="prefetch" href="{{ url_for('quizPage') }}">
+    <link rel="prefetch" href="{{ url_for('displayLessonPage') }}">
+    <link rel="prefetch" href="{{ url_for('chatbotPage') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <h4>Welcome to the User Homepage</h4>
-    <nav>
-        <a href="/">Home</a>
-        <a href="/displayLessonPage">Lessons</a>
-        <a href="/chatbot">Chatbot</a>
-        <a href="/quizPage">Quiz</a>
-    </nav>
+    <div class="home">
+        <a href="#main" class="skip-link">Skip to content</a>
+        <header class="header">
+            <div class="header-inner">
+                <div class="aa-logo">
+                    <img src="https://www.figma.com/api/mcp/asset/8782bbcd-5202-4ce5-b355-d660afbb56d4" alt="American Airlines">
+                </div>
+                <nav class="nav" aria-label="Primary">
+                    <a class="nav-pill nav-pill--active" href="{{ url_for('userHomepage') }}" aria-current="page">Home</a>
+                    <a class="nav-link" href="{{ url_for('chatbotPage') }}">ChatBot</a>
+                    <a class="nav-link" href="{{ url_for('quizPage') }}">Quiz</a>
+                    <a class="nav-link" href="{{ url_for('displayLessonPage') }}">Lesson Plan</a>
+                </nav>
+                <div class="actions">
+                    <span class="username" id="header-username">Team Member</span>
+                    <a class="pill pill--outline" href="#" id="learningTypeBtn">Learning Type</a>
+                    <a class="pill pill--outline pill--logout" href="{{ url_for('loginPage') }}">Logout</a>
+                    <img class="profile" src="https://www.figma.com/api/mcp/asset/40e9ee4b-6ca3-474a-b030-a64b32566706" alt="Profile">
+                </div>
+            </div>
+        </header>
+
+        <section class="hero" id="main">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    Transforming Your <span class="text-red">Struggles</span> into a <span class="text-blue">Fun Experience.</span>
+                </h1>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <img class="ellipse ellipse-1" src="https://www.figma.com/api/mcp/asset/e0f139b6-a933-4fb2-995e-e065f6746fe8" alt="">
+                <img class="ellipse ellipse-2" src="https://www.figma.com/api/mcp/asset/87efd124-ca71-48c4-818f-b6a4f078e1fb" alt="">
+                <img class="ellipse ellipse-3" src="https://www.figma.com/api/mcp/asset/a8e20073-f902-42fb-8a72-677dbb19b04f" alt="">
+                <img class="plane" src="https://www.figma.com/api/mcp/asset/d0b96b64-4e59-4cfa-a447-627b274287b6" alt="Plane illustration">
+            </div>
+        </section>
+
+        <section class="value value--top">
+            <div class="value-inner">
+                <img class="sts-logo" src="https://www.figma.com/api/mcp/asset/2eb1d8c0-0bf8-421f-a0d4-fb254dd59924" alt="SkillsThatScale">
+                <h2 class="value-title">
+                    <span class="text-red">REVOLUTIONIZE</span> THE WAY YOUR TEAM <span class="text-blue">LEARNS</span> AND <span class="text-blue">GROWS</span>
+                </h2>
+                <p class="value-copy">
+                    SkillsThatScale uses the power of generative AI to transform traditional training into dynamic and personalized learning experiences.
+                </p>
+            </div>
+        </section>
+
+        <section class="value value--bottom">
+            <div class="value-inner value-inner--narrow">
+                <p class="detail-copy">
+                    By adapting to each individual’s unique learning style—visual, auditory, reading &amp; writing, or kinesthetic—SkillsThatScale accelerates comprehension, boosts retention, and reduces training costs while making employee onboarding smarter, faster, and more inclusive.
+                </p>
+                <p class="detail-copy">
+                    Upload your company’s lesson plans and the system automatically creates engaging multimodal modules with interactive quizzes, visuals, and real-time AI chat support.
+                </p>
+            </div>
+        </section>
+
+        <footer class="site-footer" role="contentinfo">
+            <div class="footer-inner">
+                <div class="footer-left">
+                    <span class="footer-brand">SkillsThatScale</span>
+                    <span class="footer-copy">© <span id="year"></span> All rights reserved.</span>
+                </div>
+                <nav class="footer-nav" aria-label="Footer">
+                    <a href="#" class="footer-link">Privacy</a>
+                    <a href="#" class="footer-link">Terms</a>
+                    <a href="#" class="footer-link">Contact</a>
+                </nav>
+            </div>
+        </footer>
+    </div>
+
+    <div id="learningModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="learningModalTitle" aria-hidden="true">
+        <div class="modal__backdrop"></div>
+        <div class="modal__dialog" role="document" tabindex="-1">
+            <h2 id="learningModalTitle" class="modal__title">Choose your learning type</h2>
+            <p class="modal__subtitle">We’ll tailor your experience based on your preferred learning style.</p>
+            <form id="learningForm" class="modal__form">
+                <div class="radio-grid" role="group" aria-label="Learning type options">
+                    <label class="radio-card" data-value="visual">
+                        <input type="radio" name="learningStyle" value="visual" class="radio-card__input" aria-label="Visual">
+                        <span class="radio-card__title">Visual</span>
+                        <span class="radio-card__desc">Diagrams, images, and videos</span>
+                    </label>
+                    <label class="radio-card" data-value="auditory">
+                        <input type="radio" name="learningStyle" value="auditory" class="radio-card__input" aria-label="Auditory">
+                        <span class="radio-card__title">Auditory</span>
+                        <span class="radio-card__desc">Listening and spoken explanation</span>
+                    </label>
+                    <label class="radio-card" data-value="readWrite">
+                        <input type="radio" name="learningStyle" value="readWrite" class="radio-card__input" aria-label="Read/Write">
+                        <span class="radio-card__title">Read/Write</span>
+                        <span class="radio-card__desc">Text-based materials and notes</span>
+                    </label>
+                    <label class="radio-card" data-value="kinesthetic">
+                        <input type="radio" name="learningStyle" value="kinesthetic" class="radio-card__input" aria-label="Kinesthetic">
+                        <span class="radio-card__title">Kinesthetic</span>
+                        <span class="radio-card__desc">Hands-on activities and practice</span>
+                    </label>
+                </div>
+                <div class="modal__actions">
+                    <button type="button" class="btn btn--secondary" id="modalCancelBtn" hidden>Cancel</button>
+                    <button type="submit" class="btn btn--primary" id="modalSaveBtn" disabled>Continue</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const displayNameTargets = [
+            document.getElementById("header-username"),
+        ].filter(Boolean);
+
+        function applyStoredProfile() {
+            let name = "Team Member";
+            let job = "";
+            try {
+                name = localStorage.getItem("name") || name;
+                job = localStorage.getItem("job") || job;
+            } catch (error) {
+                console.warn("Unable to access local storage:", error);
+            }
+            displayNameTargets.forEach((node) => {
+                node.textContent = name || "Team Member";
+            });
+            document.body.dataset.jobTitle = job;
+        }
+
+        applyStoredProfile();
+        document.getElementById("year").textContent = new Date().getFullYear();
+    </script>
+
+    <script>
+        (function () {
+            if (window.__learningModalInit) return;
+            window.__learningModalInit = true;
+
+            const modal = document.getElementById('learningModal');
+            const dialog = modal.querySelector('.modal__dialog');
+            const form = document.getElementById('learningForm');
+            const saveBtn = document.getElementById('modalSaveBtn');
+            const cancelBtn = document.getElementById('modalCancelBtn');
+            const openBtn = document.getElementById('learningTypeBtn');
+
+            function labelForStyle(value) {
+                switch (value) {
+                    case 'visual': return 'Visual';
+                    case 'auditory': return 'Auditory';
+                    case 'readWrite': return 'Read/Write';
+                    case 'kinesthetic': return 'Kinesthetic';
+                    default: return 'Learning Type';
+                }
+            }
+            function updateLearningTypeButton(value) {
+                if (!openBtn) return;
+                openBtn.textContent = labelForStyle(value);
+                openBtn.setAttribute('aria-label', 'Learning type: ' + labelForStyle(value));
+                openBtn.title = 'Learning type: ' + labelForStyle(value);
+            }
+
+            function getLearningStyle() {
+                try { return localStorage.getItem('learningStyle'); } catch (e) { return null; }
+            }
+            function setLearningStyle(value) {
+                try { localStorage.setItem('learningStyle', value); } catch (e) {}
+                document.body.setAttribute('data-learning-style', value);
+                window.getLearningStyle = function () { return value; };
+                updateLearningTypeButton(value);
+                try {
+                    fetch('/api/user/preferences', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ learningStyle: value })
+                    }).catch(() => {});
+                } catch (e) {}
+            }
+            window.getLearningStyle = function () { return getLearningStyle(); };
+
+            let firstTime = false;
+            function openModal(options) {
+                firstTime = !!(options && options.firstTime);
+                cancelBtn.hidden = firstTime;
+                modal.setAttribute('aria-hidden', 'false');
+                document.body.classList.add('modal-open');
+                updateRadioUI();
+                setTimeout(() => dialog.focus(), 0);
+            }
+            function closeModal() {
+                modal.setAttribute('aria-hidden', 'true');
+                document.body.classList.remove('modal-open');
+            }
+
+            function updateRadioUI() {
+                const labels = form.querySelectorAll('.radio-card');
+                labels.forEach(label => {
+                    const input = label.querySelector('input[type="radio"]');
+                    if (input && input.checked) {
+                        label.classList.add('is-selected');
+                    } else {
+                        label.classList.remove('is-selected');
+                    }
+                });
+                const selected = form.querySelector('input[type="radio"]:checked');
+                saveBtn.disabled = !selected;
+            }
+
+            form.addEventListener('change', (e) => {
+                if (e.target && e.target.name === 'learningStyle') {
+                    updateRadioUI();
+                }
+            });
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const selected = form.querySelector('input[type="radio"]:checked');
+                if (!selected) return;
+                setLearningStyle(selected.value);
+                closeModal();
+            });
+
+            cancelBtn.addEventListener('click', () => {
+                closeModal();
+            });
+
+            modal.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (!firstTime) closeModal();
+                    e.preventDefault();
+                } else if (e.key === 'Tab') {
+                    const focusables = Array.from(dialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+                        .filter(el => !el.disabled && el.offsetParent !== null);
+                    if (!focusables.length) return;
+                    const first = focusables[0];
+                    const last = focusables[focusables.length - 1];
+                    if (e.shiftKey && document.activeElement === first) {
+                        last.focus(); e.preventDefault();
+                    } else if (!e.shiftKey && document.activeElement === last) {
+                        first.focus(); e.preventDefault();
+                    }
+                }
+            });
+
+            if (openBtn) {
+                openBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    openModal({ firstTime: false });
+                });
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                const current = getLearningStyle();
+                if (!current) {
+                    openModal({ firstTime: true });
+                } else {
+                    document.body.setAttribute('data-learning-style', current);
+                    window.getLearningStyle = function () { return current; };
+                    updateLearningTypeButton(current);
+                    const input = form.querySelector(`input[value="${current}"]`);
+                    if (input) {
+                        input.checked = true;
+                        updateRadioUI();
+                    }
+                }
+            });
+        })();
+    </script>
 </body>
 </html>

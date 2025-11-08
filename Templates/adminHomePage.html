@@ -1,20 +1,65 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>SkillsThatScale – Admin Panel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <h4>Welcome to the Admin Homepage</h4>
-    <nav>
-        <a href="/">Home</a>
-        <a href="/displayLessonPage">Lessons</a>
-        <a href="/chatbot">Chatbot</a>
-        <a href="/quizPage">Quiz</a>
-    </nav>
-    <form>
-        <input type="text" id="EID" placeholder="EID">
-    </form>
+    <div class="lesson">
+        <header class="header">
+            <div class="header-inner">
+                <div class="aa-logo">
+                    <img src="https://www.figma.com/api/mcp/asset/6095aef5-0521-4d2e-9b31-128138246263" alt="American Airlines">
+                </div>
+                <nav class="nav" aria-label="Primary">
+                    <a class="nav-link" href="{{ url_for('userHomepage') }}">Home</a>
+                    <a class="nav-link" href="{{ url_for('chatbotPage') }}">ChatBot</a>
+                    <a class="nav-link" href="{{ url_for('quizPage') }}">Quiz</a>
+                    <a class="nav-pill nav-pill--active-blue" href="{{ url_for('adminHomePage') }}" aria-current="page">Admin Panel</a>
+                </nav>
+                <div class="actions">
+                    <span class="username" id="header-username">Administrator</span>
+                    <a class="pill pill--outline-blue pill--logout" href="{{ url_for('loginPage') }}">Logout</a>
+                    <img class="profile" src="https://www.figma.com/api/mcp/asset/c5062c76-6cf2-49c7-b2e4-325f5a2039e0" alt="Profile">
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+            <div class="top-row">
+                <h1 class="welcome">Welcome Back <span class="text-blue" id="headline-name">Admin</span></h1>
+                <img class="brand-mark" src="https://www.figma.com/api/mcp/asset/6095aef5-0521-4d2e-9b31-128138246263" alt="American Airlines">
+            </div>
+            <p class="subtitle">Manage lessons, review user progress, and keep onboarding content fresh.</p>
+
+            <div class="admin-actions">
+                <a href="{{ url_for('lessonMakerPage') }}" class="admin-button">Create Lesson Plan</a>
+                <a href="#" class="admin-button admin-button--disabled" aria-disabled="true">User Overview</a>
+                <a href="#" class="admin-button admin-button--disabled" aria-disabled="true">Update Lesson</a>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (function syncAdminName() {
+            let name = "Admin";
+            try {
+                name = localStorage.getItem("name") || name;
+            } catch (error) {
+                console.warn("Unable to read local storage:", error);
+            }
+            const targets = [
+                document.getElementById("header-username"),
+                document.getElementById("headline-name")
+            ].filter(Boolean);
+            targets.forEach(node => node.textContent = name);
+        })();
+    </script>
 </body>
 </html>

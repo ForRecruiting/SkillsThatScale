@@ -1,0 +1,363 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Karma', sans-serif;
+    background-color: #e8e8e8;
+    overflow: hidden;
+}
+
+.container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Blue diagonal section */
+.blue-section {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.blue-diagonal {
+    position: absolute;
+    width: 717.94px;
+    height: 1304.33px;
+    background-color: #0078d2;
+    transform: rotate(20.109deg);
+    transform-origin: top left;
+    left: -341px;
+    top: -341px;
+}
+
+.plane-image {
+    position: absolute;
+    left: -26px;
+    top: 200px;
+    width: 693px;
+    height: 390px;
+    object-fit: cover;
+    z-index: 2;
+}
+
+/* Login section */
+.login-section {
+    position: relative;
+    z-index: 3;
+    padding: 40px;
+}
+
+.aa-logo {
+    position: absolute;
+    right: 60px;
+    top: 43px;
+    width: 146px;
+    height: 95px;
+}
+
+.aa-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.welcome-title {
+    position: absolute;
+    left: 782px;
+    top: 148px;
+    font-family: 'Kaushan Script', cursive;
+    font-size: 40px;
+    font-weight: 400;
+    color: #000;
+}
+
+.login-subtitle {
+    position: absolute;
+    left: 792px;
+    top: 206px;
+    font-size: 20px;
+    font-weight: 600;
+    color: #c30019;
+}
+
+/* Form */
+.login-form {
+    position: absolute;
+    left: 782px;
+    top: 278px;
+    width: 404px;
+}
+
+/* Signup form adjustments */
+.signup-form {
+    top: 250px;
+}
+
+.signup-form .form-group {
+    margin-bottom: 20px;
+}
+
+/* Ensure items placed inside the form appear directly under the button */
+.signup-form .signup-text {
+    position: static;
+    margin-top: 14px;
+    font-size: 15.4px;
+    font-weight: 700;
+    text-align: center;
+}
+.signup-form .skills-logo {
+    position: static;
+    margin: 10px auto 0;
+    width: 142.912px;
+    height: 75.328px;
+}
+.signup-form .skills-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Signup page specific positioning */
+.signup-form ~ .signup-text {
+    top: 620px;
+}
+
+.signup-form ~ .signup-text + .skills-logo {
+    top: 635px;
+}
+
+.form-group {
+    margin-bottom: 33px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 20px;
+    font-weight: 600;
+    color: #000;
+    margin-bottom: 8px;
+}
+
+.form-input {
+    width: 100%;
+    height: 58px;
+    background-color: rgba(195, 0, 25, 0.17);
+    border: none;
+    border-radius: 10px;
+    padding: 0 20px;
+    font-size: 16px;
+    font-family: 'Karma', sans-serif;
+    outline: none;
+    transition: background-color 0.3s ease;
+}
+
+.form-input:focus {
+    background-color: rgba(195, 0, 25, 0.25);
+}
+
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    margin-bottom: 25px;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: #000;
+    cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    margin-right: 6px;
+    background-color: #d9d9d9;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    position: relative;
+}
+
+.checkbox-label input[type="checkbox"]:checked::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #0078d2;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.forgot-password {
+    font-size: 14px;
+    font-weight: 600;
+    color: #000;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.forgot-password:hover {
+    color: #0078d2;
+}
+
+.login-button {
+    width: 100%;
+    height: 58px;
+    background-color: #0078d2;
+    color: #f6f6f6;
+    font-size: 24px;
+    font-weight: 700;
+    font-family: 'Karma', sans-serif;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.1s ease;
+}
+
+.login-button:hover {
+    background-color: #005fa3;
+}
+
+.login-button:active {
+    transform: scale(0.98);
+}
+
+.signup-text {
+    position: absolute;
+    left: 866px;
+    top: 708px;
+    font-size: 15.4px;
+    font-weight: 700;
+}
+
+.no-account {
+    color: #c30019;
+}
+
+.signup-link {
+    color: #0078d2;
+    text-decoration: underline;
+    text-decoration-skip-ink: none;
+    text-underline-position: from-font;
+    transition: color 0.3s ease;
+}
+
+.signup-link:hover {
+    color: #005fa3;
+}
+
+.skills-logo {
+    position: absolute;
+    left: 907.8px;
+    top: 722.3px;
+    width: 142.912px;
+    height: 75.328px;
+}
+
+.skills-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Responsive adjustments for smaller screens */
+@media (max-width: 1280px) {
+    .welcome-title {
+        left: 60%;
+        font-size: 36px;
+    }
+    
+    .login-subtitle {
+        left: calc(60% + 10px);
+        font-size: 18px;
+    }
+    
+    .login-form {
+        left: 60%;
+        width: 350px;
+    }
+    
+    .signup-text {
+        left: calc(60% + 80px);
+    }
+    
+    .skills-logo {
+        left: calc(60% + 120px);
+    }
+    
+    .aa-logo {
+        right: 40px;
+    }
+}
+
+@media (max-width: 768px) {
+    .blue-diagonal {
+        width: 500px;
+    }
+    
+    .plane-image {
+        width: 500px;
+        height: 280px;
+        left: -50px;
+    }
+    
+    .welcome-title {
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 32px;
+        top: 120px;
+    }
+    
+    .login-subtitle {
+        left: 50%;
+        transform: translateX(-50%);
+        top: 170px;
+    }
+    
+    .login-form {
+        left: 50%;
+        transform: translateX(-50%);
+        width: 90%;
+        max-width: 400px;
+        top: 220px;
+    }
+    
+    .signup-text {
+        left: 50%;
+        transform: translateX(-50%);
+        top: auto;
+        bottom: 100px;
+    }
+    
+    .skills-logo {
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 30px;
+        top: auto;
+    }
+    
+    .aa-logo {
+        right: 20px;
+        top: 20px;
+        width: 100px;
+        height: 65px;
+    }
+}
+

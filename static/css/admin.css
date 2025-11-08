@@ -1,0 +1,236 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --blue: #0078d2;
+    --red: #c30019;
+    --bg: #e8e8e8;
+    --ink: #000;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+}
+
+.lesson {
+    min-height: 100vh;
+}
+
+/* Header */
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #e7e7e8;
+    border-bottom: 1px solid #000;
+}
+
+.header-inner {
+    max-width: 1266px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 16px;
+    gap: 16px;
+}
+
+.aa-logo {
+    width: clamp(120px, 14vw, 178px);
+    height: auto;
+    display: flex;
+    align-items: center;
+}
+
+.aa-logo img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.nav-link {
+    font-weight: 600;
+    color: #63666d;
+    text-decoration: none;
+    font-size: clamp(14px, 2.6vw, 16px);
+}
+.is-disabled {
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.nav-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 20px;
+    border-radius: 80px;
+    border: 2.5px solid transparent;
+    font-weight: 600;
+    text-decoration: none;
+    color: #63666d;
+}
+
+.nav-pill--active-blue {
+    color: var(--blue);
+    border-color: var(--blue);
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 20px;
+    border-radius: 80px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.pill--outline-blue {
+    color: var(--blue);
+    border: 2.5px solid var(--blue);
+    background: transparent;
+}
+
+.pill--logout {
+    transition: all 0.3s ease;
+}
+
+.pill--logout:hover {
+    background: var(--blue);
+    color: white;
+}
+
+.username {
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--ink);
+}
+
+.profile {
+    width: 61px;
+    height: 61px;
+    object-fit: contain;
+}
+
+/* Content */
+.container {
+    max-width: 1266px;
+    margin: 0 auto;
+    padding: 24px 16px 56px;
+}
+
+.top-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.welcome {
+    font-size: 58px;
+    letter-spacing: 2.3px;
+    font-weight: 600;
+}
+
+.text-blue { color: var(--blue); }
+
+.brand-mark {
+    width: 146px;
+    height: 95px;
+    object-fit: cover;
+}
+
+.subtitle {
+    margin-top: 28px;
+    font-size: 46px;
+    font-weight: 400;
+}
+
+/* Admin Panel actions */
+.admin-actions {
+    margin-top: 28px;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.admin-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 10px;
+    border: 2px solid var(--blue);
+    background: transparent;
+    color: var(--blue);
+    text-decoration: none;
+    font-weight: 600;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.05s ease;
+}
+
+.admin-button:hover {
+    background: var(--blue);
+    color: #fff;
+}
+
+.admin-button--disabled {
+	pointer-events: none;
+	border-color: #bdbdbd;
+	background: #ebebeb;
+	color: #8a8a8a;
+}
+
+.admin-button:active {
+    transform: translateY(1px);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .welcome { font-size: 46px; }
+    .subtitle { font-size: 36px; }
+}
+
+@media (max-width: 900px) {
+    .aa-logo { width: 140px; }
+    .profile { width: 48px; height: 48px; }
+    .pill, .nav-pill { height: 36px; padding: 0 14px; }
+    .username { display: none; }
+    .nav { gap: 14px; }
+}
+
+@media (max-width: 680px) {
+    .header-inner { flex-wrap: wrap; }
+    .nav { flex: 1 1 100%; flex-wrap: wrap; justify-content: center; }
+    .aa-logo { width: 120px; }
+    .profile { width: 40px; height: 40px; }
+    .header-inner { padding: 14px 12px; }
+    .welcome { font-size: 36px; }
+    .subtitle { font-size: 26px; }
+    .admin-actions { gap: 12px; }
+    .admin-button {
+        flex: 1 1 100%;
+        text-align: center;
+    }
+}
+

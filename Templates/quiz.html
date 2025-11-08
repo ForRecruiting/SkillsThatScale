@@ -1,102 +1,246 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>SkillsThatScale – Quiz</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <nav>
-        <a href="/">Home</a>
-        <a href="/displayLessonPage">Lessons</a>
-        <a href="/chatbot">Chatbot</a>
-        <a href="/quizPage">Quiz</a>
-    </nav>
-    <main>
-        <h1>True / False Quiz</h1>
-        {% if errors %}
-            <section>
-                <h2>Errors</h2>
-                <ul>
+    <div class="quiz">
+        <header class="header">
+            <div class="header-inner">
+                <div class="aa-logo">
+                    <img src="https://www.figma.com/api/mcp/asset/0a130aa4-964a-4af7-aab3-766f00c64f77" alt="American Airlines">
+                </div>
+                <nav class="nav" aria-label="Primary">
+                    <a class="nav-link" href="{{ url_for('userHomepage') }}">Home</a>
+                    <a class="nav-link" href="{{ url_for('chatbotPage') }}">ChatBot</a>
+                    <a class="nav-pill nav-pill--active-red" href="{{ url_for('quizPage') }}" aria-current="page">Quiz</a>
+                    <a class="nav-link" href="{{ url_for('displayLessonPage') }}">Lesson Plan</a>
+                </nav>
+                <div class="actions">
+                    <span class="username" id="header-username">Team Member</span>
+                    <a class="pill pill--outline-red pill--logout" href="{{ url_for('loginPage') }}">Logout</a>
+                    <img class="profile" src="https://www.figma.com/api/mcp/asset/523bf076-7b4a-4c0d-8ae1-db05307d0367" alt="Profile">
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+            <div class="intro">
+                <h1 class="headline">Hey <span class="text-red" id="headline-name">Team Member</span>, ready to test your skill?</h1>
+                <p class="subline">Based on your lesson plan, answer each question True or False. Good luck!</p>
+            </div>
+
+            <div class="quiz-actions">
+                <button type="button" class="refresh-btn" id="regenerate-quiz">Generate New Quiz</button>
+            </div>
+
+            <section class="error-block" id="quiz-errors" {% if not errors %}hidden{% endif %}>
+                <h2 class="headline headline--small">We ran into a problem</h2>
+                <ul id="quiz-error-list">
                     {% for error in errors %}
                         <li>{{ error }}</li>
                     {% endfor %}
                 </ul>
             </section>
-        {% endif %}
 
-        {% if quiz %}
-            <form id="quiz-form">
-                {% for key, item in quiz.items() %}
-                    <fieldset>
-                        <legend>Question {{ loop.index }}</legend>
-                        <p>{{ item.question }}</p>
-                        <label>
-                            <input type="radio" name="{{ key }}" value="true" required>
-                            True
-                        </label>
-                        <label>
-                            <input type="radio" name="{{ key }}" value="false">
-                            False
-                        </label>
-                    </fieldset>
-                {% endfor %}
-                <button type="submit">Submit</button>
+            <p id="quiz-empty" {% if quiz %}hidden{% endif %}>No quiz data available at the moment. Generate a lesson plan first to unlock your quiz.</p>
+
+            <form class="questions" id="quiz-form" {% if not quiz %}hidden{% endif %}>
+                <ol id="quiz-list">
+                    {% for key, item in quiz.items() %}
+                        <li>
+                            <div class="q-title">{{ item.question }}</div>
+                            <label class="choice">
+                                <input type="radio" name="{{ key }}" value="true" required>
+                                <span>True</span>
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="{{ key }}" value="false">
+                                <span>False</span>
+                            </label>
+                        </li>
+                    {% endfor %}
+                </ol>
+                <div class="submit-row">
+                    <button type="submit" class="submit-btn">Submit Answers</button>
+                </div>
             </form>
-            <section id="result" hidden>
-                <h2>Your Score</h2>
-                <p id="score-text"></p>
-                <ul id="details"></ul>
+            <section id="result" class="result" hidden>
+                <h2 class="headline result-title">Your Score</h2>
+                <p id="score-text" class="result-score"></p>
+                <ul id="details" class="result-details"></ul>
             </section>
-        {% else %}
-            <p>No quiz data available at the moment.</p>
-        {% endif %}
-    </main>
+        </main>
+    </div>
 
     <script type="application/json" id="quiz-data">
         {{ quiz|tojson|safe }}
     </script>
     <script>
+        (function syncProfile() {
+            let name = "Team Member";
+            try {
+                name = localStorage.getItem("name") || name;
+            } catch (error) {
+                console.warn("Unable to read local storage:", error);
+            }
+            const targets = [
+                document.getElementById("header-username"),
+                document.getElementById("headline-name")
+            ].filter(Boolean);
+            targets.forEach(node => node.textContent = name);
+        })();
+    </script>
+    <script>
         const quizDataElement = document.getElementById("quiz-data");
-        const quizData = quizDataElement ? JSON.parse(quizDataElement.textContent || "{}") : {};
+        let quizData = quizDataElement ? JSON.parse(quizDataElement.textContent || "{}") : {};
         const form = document.getElementById("quiz-form");
         const resultSection = document.getElementById("result");
         const scoreText = document.getElementById("score-text");
         const detailsList = document.getElementById("details");
+        const quizList = document.getElementById("quiz-list");
+        const quizEmpty = document.getElementById("quiz-empty");
+        const regenerateBtn = document.getElementById("regenerate-quiz");
+        const quizErrors = document.getElementById("quiz-errors");
+        const quizErrorList = document.getElementById("quiz-error-list");
+
+        function displayErrors(messages) {
+            if (!quizErrors || !quizErrorList) return;
+            quizErrorList.innerHTML = "";
+            if (messages && messages.length) {
+                messages.forEach((msg) => {
+                    const li = document.createElement("li");
+                    li.textContent = msg;
+                    quizErrorList.appendChild(li);
+                });
+                quizErrors.hidden = false;
+            } else {
+                quizErrors.hidden = true;
+            }
+        }
+
+        function clearResults() {
+            if (!resultSection || !detailsList) return;
+            detailsList.innerHTML = "";
+            scoreText.textContent = "";
+            resultSection.hidden = true;
+        }
+
+        function renderQuiz(data) {
+            if (!form || !quizList) return;
+            quizList.innerHTML = "";
+            const entries = Object.entries(data || {}).sort(([a], [b]) => a.localeCompare(b));
+            if (!entries.length) {
+                if (quizEmpty) quizEmpty.hidden = false;
+                form.hidden = true;
+                return;
+            }
+            form.hidden = false;
+            if (quizEmpty) quizEmpty.hidden = true;
+
+            entries.forEach(([key, item], index) => {
+                const questionText = (item && item.question) ? item.question : `Question ${index + 1}`;
+                const li = document.createElement("li");
+                li.innerHTML = `
+                    <div class="q-title">${questionText}</div>
+                    <label class="choice">
+                        <input type="radio" name="${key}" value="true" required>
+                        <span>True</span>
+                    </label>
+                    <label class="choice">
+                        <input type="radio" name="${key}" value="false">
+                        <span>False</span>
+                    </label>
+                `;
+                quizList.appendChild(li);
+            });
+            form.reset();
+        }
+
+        function processQuizSubmission(event) {
+            event.preventDefault();
+            const keys = Object.keys(quizData || {});
+            if (!keys.length) {
+                displayErrors(["Quiz content is unavailable."]);
+                return;
+            }
+
+            let score = 0;
+            detailsList.innerHTML = "";
+
+            for (const key of keys) {
+                const entry = quizData[key] || {};
+                const correctAnswer = entry.answer === true ? "true" : "false";
+                const selected = form.querySelector(`input[name="${key}"]:checked`);
+                const userAnswer = selected ? selected.value : "";
+
+                const listItem = document.createElement("li");
+                if (userAnswer === correctAnswer) {
+                    score += 1;
+                    listItem.textContent = `${entry.question || key} — Correct`;
+                    listItem.style.color = "green";
+                } else {
+                    listItem.textContent = `${entry.question || key} — Incorrect (Correct answer: ${correctAnswer.toUpperCase()})`;
+                    listItem.style.color = "red";
+                }
+                detailsList.appendChild(listItem);
+            }
+
+            scoreText.textContent = `You scored ${score} out of ${keys.length}.`;
+            resultSection.hidden = false;
+            resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
 
         if (form) {
-            form.addEventListener("submit", (event) => {
-                event.preventDefault();
+            form.addEventListener("submit", processQuizSubmission);
+        }
 
-                let score = 0;
-                const total = Object.keys(quizData).length;
-                detailsList.innerHTML = "";
+        if (regenerateBtn) {
+            regenerateBtn.addEventListener("click", () => {
+                regenerateBtn.disabled = true;
+                const originalText = regenerateBtn.textContent;
+                regenerateBtn.textContent = "Generating...";
+                clearResults();
+                displayErrors([]);
 
-                for (const key in quizData) {
-                    if (!Object.prototype.hasOwnProperty.call(quizData, key)) {
-                        continue;
+                fetch("{{ url_for('quiz_api') }}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
                     }
-                    const correctAnswer = quizData[key].answer === true ? "true" : "false";
-                    const selected = form.querySelector(`input[name="${key}"]:checked`);
-                    const userAnswer = selected ? selected.value : "";
-
-                    const listItem = document.createElement("li");
-                    if (userAnswer === correctAnswer) {
-                        score += 1;
-                        listItem.textContent = `Question ${key.toUpperCase()}: Correct`;
-                        listItem.style.color = "green";
-                    } else {
-                        listItem.textContent = `Question ${key.toUpperCase()}: Incorrect (Correct answer: ${correctAnswer})`;
-                        listItem.style.color = "red";
+                })
+                .then(async (response) => {
+                    const payload = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        throw payload;
                     }
-                    detailsList.appendChild(listItem);
-                }
-
-                scoreText.textContent = `You scored ${score} out of ${total}.`;
-                resultSection.hidden = false;
-                resultSection.scrollIntoView({ behavior: "smooth" });
+                    return payload;
+                })
+                .then((payload) => {
+                    quizData = payload.quiz || {};
+                    renderQuiz(quizData);
+                })
+                .catch((error) => {
+                    const messages = Array.isArray(error?.errors) && error.errors.length
+                        ? error.errors
+                        : [error?.error || "Unable to generate quiz at this time."];
+                    displayErrors(messages);
+                })
+                .finally(() => {
+                    regenerateBtn.disabled = false;
+                    regenerateBtn.textContent = originalText;
+                });
             });
         }
+
+        renderQuiz(quizData);
     </script>
 </body>
 </html>

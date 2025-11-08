@@ -3,44 +3,140 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>American Airlines – Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Karma:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <form>
-        <input type="text" id="EID" placeholder="EID">
-        <input type="text" id="learner" placeholder="Password">
-        <input type="radio" name="Admin" value="admin" required>
-        <button type="submit">Login</button>
-    </form>
+    <div class="container">
+        <div class="blue-section" aria-hidden="true">
+            <div class="blue-diagonal"></div>
+            <img src="https://www.figma.com/api/mcp/asset/19a404ae-62b7-4882-9b1f-b5fe1ee75b8f" alt="" class="plane-image">
+        </div>
+        <div class="login-section">
+            <div class="aa-logo">
+                <img src="https://www.figma.com/api/mcp/asset/25bb760d-1208-4ed3-b400-13bb32401575" alt="American Airlines">
+            </div>
+            <h1 class="welcome-title">Welcome Back!</h1>
+            <p class="login-subtitle">Login to continue</p>
+
+            <form id="login-form" class="login-form" autocomplete="off" novalidate>
+                <div class="form-group" id="eid-group">
+                    <label for="EID">Employee ID</label>
+                    <input type="text" id="EID" class="form-input" placeholder="AA001">
+                </div>
+
+                <div class="form-group">
+                    <fieldset>
+                        <legend>Login As</legend>
+                        <label>
+                            <input type="radio" name="role" value="employee" checked>
+                            Employee
+                        </label>
+                        <label>
+                            <input type="radio" name="role" value="admin">
+                            Admin
+                        </label>
+                    </fieldset>
+                </div>
+
+                <div class="form-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="remember">
+                        <span>Remember me</span>
+                    </label>
+                    <a href="#" class="forgot-password">Forget Password?</a>
+                </div>
+
+                <button type="submit" class="login-button">Login now</button>
+            </form>
+
+            <p class="signup-text">
+                <span class="no-account">Don't have an account?</span>
+                <span class="signup-link" aria-hidden="true">Contact your administrator</span>
+            </p>
+
+            <div class="skills-logo" aria-hidden="true">
+                <img src="https://www.figma.com/api/mcp/asset/68084972-a7c6-4121-afa9-f8342456e5e1" alt="SkillsThatScale">
+            </div>
+        </div>
+    </div>
 
     <script>
-        const form = document.querySelector('form');
-        form.addEventListener('submit', (event) => {
-            event.preventDefault();
-            const EID = document.getElementById("EID").value.trim();
-            const Admin = document.querySelector('input[name="Admin"]:checked').value;
-            const input = EID.length > 0 ? EID : "admin";
-            if (input == "admin") {
-                window.location.href = "/lessonMakerPage";
+        const form = document.getElementById("login-form");
+        const roleRadios = document.querySelectorAll('input[name="role"]');
+        const eidGroup = document.getElementById("eid-group");
+        const eidInput = document.getElementById("EID");
+
+        function updateRoleUI() {
+            const selected = document.querySelector('input[name="role"]:checked').value;
+            if (selected === "admin") {
+                eidGroup.style.display = "none";
+                eidInput.value = "";
             } else {
-                fetch("/getEmployee", {
+                eidGroup.style.display = "";
+            }
+        }
+
+        roleRadios.forEach(radio => radio.addEventListener("change", updateRoleUI));
+        updateRoleUI();
+
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const selectedRole = document.querySelector('input[name="role"]:checked').value;
+
+            if (selectedRole === "admin") {
+                window.location.href = "{{ url_for('lessonMakerPage') }}";
+                return;
+            }
+
+            const eid = (eidInput.value || "").trim();
+            if (!eid) {
+                alert("Please enter your Employee ID or choose Admin login.");
+                eidInput.focus();
+                return;
+            }
+
+            fetch("{{ url_for('get_employee') }}", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({EID: input})
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ EID: eid })
             })
-            .then(response => response.json())
+            .then(async (response) => {
+                if (!response.ok) {
+                    const payload = await response.json().catch(() => ({}));
+                    const message = payload.error || "Unable to log in with that ID.";
+                    throw new Error(message);
+                }
+                return response.json();
+            })
             .then(data => {
-                job = data.job_title;
-                name = data.name;
-                localStorage.setItem("job", job);
-                localStorage.setItem("name", name);
-                window.location.href = "/userHomepage";
+                localStorage.setItem("job", data.job_title || "");
+                localStorage.setItem("name", data.name || "");
+                if (document.getElementById("remember").checked) {
+                    localStorage.setItem("rememberedEID", eid);
+                } else {
+                    localStorage.removeItem("rememberedEID");
+                }
+                window.location.href = "{{ url_for('userHomepage') }}";
             })
             .catch(error => {
-                console.error("POST error:", error);
+                console.error("Login error:", error);
+                alert(error.message || "Login failed. Please try again.");
             });
+        });
+
+        window.addEventListener("DOMContentLoaded", () => {
+            try {
+                const remembered = localStorage.getItem("rememberedEID");
+                if (remembered) {
+                    eidInput.value = remembered;
+                    document.getElementById("remember").checked = true;
+                }
+            } catch (error) {
+                console.warn("Unable to restore remembered EID:", error);
             }
         });
     </script>
