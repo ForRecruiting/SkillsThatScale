@@ -1,0 +1,31 @@
+{"quiz":
+    {
+    "q1": {
+    "question": "Linux is an important operating system in the field of cyber security due to its open-source nature that allows modification of code.",
+    "answer": true},
+    "q2": {"question": "Updating the system regularly does not play a significant role in protecting against known vulnerabilities.",
+    "answer": false},
+    "q3": {"question": "Understanding Linux is not necessary for implementing intrusion detection systems and conducting vulnerability assessments.",
+    "answer": false},
+    "q4": { 
+    "question": "Network security is essential in protecting systems such as reservation platforms and aircraft communications. ", 
+    "answer": true }, 
+    "q5": { 
+    "question": "To create a secure network segment, you should allow all incoming traffic on the network.", 
+    "answer": false },
+    "q6": {
+    "question": "Implementing a zero-trust architecture involves breaking down tasks into stages like asset mapping and identity verification.", 
+    "answer": true },
+    "q7": { 
+    "question": "Digital forensics and incident response (DFIR) is primarily concerned with protecting physical assets rather than digital information.", 
+    "answer": false },
+    "q8": { 
+    "question": "To create a forensic disk image on a Linux machine, the command 'sudo dd if=/dev/sda of=/home/forensics/diskimage.dd bs=4M conv=noerror,sync' can be used.", 
+    "answer": true },
+    "q9": { 
+    "question": "Advanced DFIR tasks may include malware reverse engineering and creating incident playbooks tailored for airlines.", 
+    "answer": true }
+    } 
+}
+  
+

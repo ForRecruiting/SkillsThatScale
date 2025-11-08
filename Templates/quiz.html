@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <main>
+        <h1>True / False Quiz</h1>
+        {% if errors %}
+            <section>
+                <h2>Errors</h2>
+                <ul>
+                    {% for error in errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        {% if quiz %}
+            <form id="quiz-form">
+                {% for key, item in quiz.items() %}
+                    <fieldset>
+                        <legend>Question {{ loop.index }}</legend>
+                        <p>{{ item.question }}</p>
+                        <label>
+                            <input type="radio" name="{{ key }}" value="true" required>
+                            True
+                        </label>
+                        <label>
+                            <input type="radio" name="{{ key }}" value="false">
+                            False
+                        </label>
+                    </fieldset>
+                {% endfor %}
+                <button type="submit">Submit</button>
+            </form>
+            <section id="result" hidden>
+                <h2>Your Score</h2>
+                <p id="score-text"></p>
+                <ul id="details"></ul>
+            </section>
+        {% else %}
+            <p>No quiz data available at the moment.</p>
+        {% endif %}
+    </main>
+
+    <script type="application/json" id="quiz-data">
+        {{ quiz|tojson|safe }}
+    </script>
+    <script>
+        const quizDataElement = document.getElementById("quiz-data");
+        const quizData = quizDataElement ? JSON.parse(quizDataElement.textContent || "{}") : {};
+        const form = document.getElementById("quiz-form");
+        const resultSection = document.getElementById("result");
+        const scoreText = document.getElementById("score-text");
+        const detailsList = document.getElementById("details");
+
+        if (form) {
+            form.addEventListener("submit", (event) => {
+                event.preventDefault();
+
+                let score = 0;
+                const total = Object.keys(quizData).length;
+                detailsList.innerHTML = "";
+
+                for (const key in quizData) {
+                    if (!Object.prototype.hasOwnProperty.call(quizData, key)) {
+                        continue;
+                    }
+                    const correctAnswer = quizData[key].answer === true ? "true" : "false";
+                    const selected = form.querySelector(`input[name="${key}"]:checked`);
+                    const userAnswer = selected ? selected.value : "";
+
+                    const listItem = document.createElement("li");
+                    if (userAnswer === correctAnswer) {
+                        score += 1;
+                        listItem.textContent = `Question ${key.toUpperCase()}: Correct`;
+                        listItem.style.color = "green";
+                    } else {
+                        listItem.textContent = `Question ${key.toUpperCase()}: Incorrect (Correct answer: ${correctAnswer})`;
+                        listItem.style.color = "red";
+                    }
+                    detailsList.appendChild(listItem);
+                }
+
+                scoreText.textContent = `You scored ${score} out of ${total}.`;
+                resultSection.hidden = false;
+                resultSection.scrollIntoView({ behavior: "smooth" });
+            });
+        }
+    </script>
+</body>
+</html>
