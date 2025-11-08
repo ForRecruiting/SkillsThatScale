@@ -9,12 +9,8 @@ class Employee:
         self.job = job
         self.rotation = rotation
 
-    def to_dict(self):
+    def info(self):
         return {
-            "id": self.emp_id,
             "name": self.name,
             "job_title": self.job.title,
-            "department": self.job.department,
-            "rotation_year": self.rotation.year,
-            "rotation_description": self.rotation.description
         }

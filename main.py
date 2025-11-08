@@ -1,4 +1,5 @@
 from flask import Flask, request, jsonify, render_template
+from seed_employees import employees
 import requests
 import os
 import json
@@ -18,11 +19,15 @@ app = Flask(__name__)
 @app.route('/chatbot')
 def chatbotPage():
     return render_template('chatbot.html')
+@app.route('/')
+def loginPage():
+    return render_template('login.html')
 @app.route('/lessonMakerPage')
 def lessonMakerPage():
     return render_template('lessonMaker.html')
 LESSON_KEYS = ("lesson1", "lesson2", "lesson3")
 QUIZ_KEYS = ("q1", "q2", "q3")
+
 @app.route('/displayLessonPage')
 def displayLessonPage():
     lesson_payloads: List[Dict[str, object]] = []
@@ -47,6 +52,10 @@ def displayLessonPage():
         lessons=lesson_payloads,
         errors=load_errors
     )
+@app.route('/adminHomePage')
+def adminHomePage():
+    return render_template('adminHomePage.html')
+
 @app.route('/quizPage')
 def quizPage():
     try:
@@ -58,7 +67,7 @@ def quizPage():
         return render_template('quiz.html', quiz={}, errors=[f"Invalid quiz JSON: {err}"])
 
     return render_template('quiz.html', quiz=quiz_data, errors=[])
-@app.route('/')
+@app.route('/userHomepage')
 def userHomepage():
     return render_template('userHomepage.html')
 
@@ -237,8 +246,17 @@ def chatbot():
     except requests.RequestException as e:
         return jsonify({"error": "Request to Azure OpenAI failed.", "details": str(e)}), 502
 
+@app.route("/getEmployee", methods=["POST"])
+def get_employee():
+    data = request.get_json(silent=True) or {}
+    emp_id = data.get("EID", "").strip()
+    if not emp_id:
+        return jsonify({"error": "Missing EID"}), 400
+    emp = employees.get(emp_id)
+    if not emp:
+        return jsonify({"error": "Employee not found"}), 404
 
-
+    return jsonify(emp.info())
 
 
 if __name__ == '__main__':

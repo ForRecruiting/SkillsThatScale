@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <form>
+        <input type="text" id="EID" placeholder="EID">
+        <input type="radio" name="Admin" value="admin" required>
+        <button type="submit">Login</button>
+    </form>
+
+    <script>
+        const form = document.querySelector('form');
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const EID = document.getElementById("EID").value.trim();
+            const Admin = document.querySelector('input[name="Admin"]:checked').value;
+            const input = EID.length > 0 ? EID : "admin";
+            if (input == "admin") {
+                window.location.href = "/adminHomePage";
+            } else {
+                fetch("/getEmployee", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({EID: input})
+            })
+            .then(response => response.json())
+            .then(data => {
+                job = data.job_title;
+                name = data.name;
+                localStorage.setItem("job", job);
+                localStorage.setItem("name", name);
+                window.location.href = "/userHomepage";
+            })
+            .catch(error => {
+                console.error("POST error:", error);
+            });
+            }
+        });
+    </script>
+</body>
+</html>
